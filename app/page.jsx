@@ -2,7 +2,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../lib/auth";
-import { getDB, albumWithStats, timeAgo } from "../lib/db";
+import { getDB, albumWithStats } from "../lib/db";
+import { getT } from "../lib/i18n/server";
 import Stars from "../components/Stars";
 import HeroPlay from "../components/HeroPlay";
 import Avatar from "../components/Avatar";
@@ -12,12 +13,13 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   const session = await getServerSession(authOptions);
   const db = getDB();
+  const { t, tn, timeAgo } = getT();
 
   if (db.albums.length === 0) {
     return (
       <div className="empty">
-        <div className="h2">Каталог пока пустой</div>
-        <p>Запусти <code>npm run seed</code> — скрипт затянет реальные альбомы из iTunes,<br />или добавь альбом вручную на странице «Каталог».</p>
+        <div className="h2">{t("home.emptyTitle")}</div>
+        <p>{t("common.runSeedBefore")}<code>npm run seed</code>{t("home.emptyRunAfter")}<br />{t("home.emptyManual")}</p>
       </div>
     );
   }
@@ -31,8 +33,8 @@ export default async function Home() {
   )[0] || withStats[0];
   const heroArtist = db.artists.find((x) => x.id === heroAlbum.artistId);
   const heroQueue = (heroAlbum.tracks || [])
-    .filter((t) => t.previewUrl)
-    .map((t) => ({ url: t.previewUrl, name: t.name, artist: heroArtist?.name, cover: heroAlbum.cover }));
+    .filter((tr) => tr.previewUrl)
+    .map((tr) => ({ url: tr.previewUrl, name: tr.name, artist: heroArtist?.name, cover: heroAlbum.cover }));
 
   // Популярные артисты — по числу рецензий на их релизы; фото = обложка первого релиза
   const artists = db.artists
@@ -88,24 +90,24 @@ export default async function Home() {
         <div className="hero5">
           <div className="hero5-art" style={{ backgroundImage: `url(${heroAlbum.cover})` }} />
           <div className="hero5-in">
-            <div className="badge">Альбом недели</div>
+            <div className="badge">{t("home.albumOfWeek")}</div>
             <h1 className="h1">{heroAlbum.title}</h1>
             <div className="sub">
               {heroArtist && <b>{heroArtist.name}</b>}
               <Stars value={heroAlbum.avgRating} />
-              <span>{heroAlbum.avgRating.toFixed(1)} · {heroAlbum.reviewCount} рецензий</span>
+              <span>{heroAlbum.avgRating.toFixed(1)} · {tn("n.reviews", heroAlbum.reviewCount)}</span>
             </div>
             <div className="hero5-actions">
               <HeroPlay queue={heroQueue} />
-              <Link href={`/album/${heroAlbum.id}`} className="pill-ghost">Читать рецензии</Link>
+              <Link href={`/album/${heroAlbum.id}`} className="pill-ghost">{t("home.readReviews")}</Link>
             </div>
           </div>
         </div>
 
         {/* ПОПУЛЯРНЫЕ АРТИСТЫ */}
         <div className="row-head">
-          <h2 className="h2">Популярные артисты</h2>
-          <Link href="/catalog" className="see">Все →</Link>
+          <h2 className="h2">{t("home.popularArtists")}</h2>
+          <Link href="/catalog" className="see">{t("common.seeAll")}</Link>
         </div>
         <div className="circle-row">
           {artists.map((ar) => (
@@ -119,8 +121,8 @@ export default async function Home() {
 
         {/* ГОРЯЧИЕ АЛЬБОМЫ */}
         <div className="row-head">
-          <h2 className="h2">Горячие альбомы</h2>
-          <Link href="/catalog" className="see">Все →</Link>
+          <h2 className="h2">{t("home.hotAlbums")}</h2>
+          <Link href="/catalog" className="see">{t("common.seeAll")}</Link>
         </div>
         <div className="hot-grid">
           {hot.map((a) => {
@@ -133,7 +135,7 @@ export default async function Home() {
                   <div className="a">{artist?.name}</div>
                   <div className="r" style={{ display: "flex", alignItems: "center", gap: 5 }}>
                     <Stars value={a.avgRating} size={12} />
-                    <span className="muted">{a.reviewCount} рец.</span>
+                    <span className="muted">{tn("n.reviewsShort", a.reviewCount)}</span>
                   </div>
                 </div>
               </Link>
@@ -145,7 +147,7 @@ export default async function Home() {
         {hotWeek.length > 0 && (
           <>
             <div className="row-head">
-              <h2 className="h2">Горячее за неделю</h2>
+              <h2 className="h2">{t("home.hotWeek")}</h2>
             </div>
             <div className="hot-week">
               {hotWeek.map(({ album, cnt }, i) => {
@@ -158,7 +160,7 @@ export default async function Home() {
                       <div style={{ fontWeight: 600, fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{album.title}</div>
                       <div style={{ fontSize: 12, color: "var(--mut)" }}>{artist?.name}</div>
                     </div>
-                    <span className="badge" style={{ fontSize: 11, padding: "3px 9px", margin: 0 }}>{cnt} рец.</span>
+                    <span className="badge" style={{ fontSize: 11, padding: "3px 9px", margin: 0 }}>{tn("n.reviewsShort", cnt)}</span>
                   </Link>
                 );
               })}
@@ -168,7 +170,7 @@ export default async function Home() {
 
         {/* ЛЕНТА */}
         <div className="row-head">
-          <h2 className="h2">{session && myFollowing.length > 0 ? "Лента подписок" : "Лента"}</h2>
+          <h2 className="h2">{session && myFollowing.length > 0 ? t("home.feedFollowing") : t("home.feed")}</h2>
         </div>
         {feed.map(({ review, user, album }) => {
           const artist = db.artists.find((a) => a.id === album.artistId);
@@ -183,7 +185,7 @@ export default async function Home() {
                     <Avatar userId={user.id} name={user.name} size={22} />
                     <span>{user.name}</span>
                   </Link>
-                  <span className="feed-action">оценил(а)</span>
+                  <span className="feed-action">{t("home.rated")}</span>
                   <Link href={`/album/${album.id}`} className="feed-album">{album.title}</Link>
                   {artist && <span className="muted">· {artist.name}</span>}
                 </div>
@@ -203,8 +205,8 @@ export default async function Home() {
       <aside className="rail">
         <div className="rail-card">
           <div className="rail-head">
-            <span className="t">Новые релизы</span>
-            <Link href="/catalog" className="see">Все</Link>
+            <span className="t">{t("home.newReleases")}</span>
+            <Link href="/catalog" className="see">{t("common.all")}</Link>
           </div>
           {fresh.map((a) => {
             const artist = db.artists.find((x) => x.id === a.artistId);
@@ -223,7 +225,7 @@ export default async function Home() {
 
         <div className="rail-card">
           <div className="rail-head">
-            <span className="t">Топ по оценкам</span>
+            <span className="t">{t("home.topRated")}</span>
           </div>
           {top5.map((a, i) => (
             <Link href={`/album/${a.id}`} className="rail-item" key={a.id}>
@@ -231,7 +233,7 @@ export default async function Home() {
               <img src={a.cover} alt="" />
               <div>
                 <div className="nm">{a.title}</div>
-                <div className="s">★ {a.avgRating.toFixed(1)} · {a.reviewCount} рец.</div>
+                <div className="s">★ {a.avgRating.toFixed(1)} · {tn("n.reviewsShort", a.reviewCount)}</div>
               </div>
               <span className="go">›</span>
             </Link>
@@ -239,12 +241,12 @@ export default async function Home() {
         </div>
 
         <div className="rail-card">
-          <div className="rail-head"><span className="t">Статистика</span></div>
+          <div className="rail-head"><span className="t">{t("home.stats")}</span></div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <div className="rail-item" style={{ padding: "4px 0" }}>
               <div>
-                <div className="nm">{withStats.length} альбомов</div>
-                <div className="s">{db.reviews.length} рецензий · {db.users.length} критиков</div>
+                <div className="nm">{tn("n.albums", withStats.length)}</div>
+                <div className="s">{tn("n.reviews", db.reviews.length)} · {tn("n.critics", db.users.length)}</div>
               </div>
             </div>
           </div>
@@ -253,7 +255,7 @@ export default async function Home() {
             className="btn btn-ghost"
             style={{ display: "block", textAlign: "center", marginTop: 12, fontSize: 12, padding: "8px 16px" }}
           >
-            + Добавить альбом
+            {t("home.addAlbum")}
           </Link>
         </div>
       </aside>

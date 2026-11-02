@@ -4,15 +4,21 @@ import Topbar from "../components/Topbar";
 import PlayerBar from "../components/PlayerBar";
 import BottomNav from "../components/BottomNav";
 import AuthProvider from "../components/AuthProvider";
+import I18nProvider from "../components/I18nProvider";
+import { getT } from "../lib/i18n/server";
 
-export const metadata = {
-  title: "Reach 2 — The Independent Music Platform",
-  description: "Настоящие рецензии на независимую музыку. Оценивай, пиши, следи за вкусом друзей.",
-};
+export function generateMetadata() {
+  const { t } = getT();
+  return {
+    title: "Reach 2 — The Independent Music Platform",
+    description: t("meta.description"),
+  };
+}
 
 export default function RootLayout({ children }) {
+  const { lang, t } = getT();
   return (
-    <html lang="ru">
+    <html lang={lang}>
       <head>
         <meta name="theme-color" content="#06060f" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,18 +29,20 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body>
-        <a href="#main-content" className="skip-link">Перейти к контенту</a>
-        <AuthProvider>
-          <div className="app">
-            <Header />
-            <main className="main" id="main-content">
-              <Topbar />
-              {children}
-            </main>
-          </div>
-          <PlayerBar />
-          <BottomNav />
-        </AuthProvider>
+        <a href="#main-content" className="skip-link">{t("layout.skip")}</a>
+        <I18nProvider lang={lang}>
+          <AuthProvider>
+            <div className="app">
+              <Header />
+              <main className="main" id="main-content">
+                <Topbar />
+                {children}
+              </main>
+            </div>
+            <PlayerBar />
+            <BottomNav />
+          </AuthProvider>
+        </I18nProvider>
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getDB, albumWithStats } from "../../lib/db";
+import { getT } from "../../lib/i18n/server";
 import Stars from "../../components/Stars";
 import ImportSearch from "../../components/ImportSearch";
 
@@ -10,6 +11,7 @@ const PER_PAGE = 24;
 
 export default function CatalogPage({ searchParams }) {
   const db = getDB();
+  const { t } = getT();
   const genre = searchParams?.genre || "";
   const q = (searchParams?.q || "").toLowerCase().trim();
   const page = Math.max(1, parseInt(searchParams?.page || "1", 10));
@@ -42,13 +44,13 @@ export default function CatalogPage({ searchParams }) {
 
   return (
     <div>
-      <div className="eyebrow">Каталог</div>
-      <h1 className="h1">{q ? `Поиск: «${searchParams.q}»` : "Все релизы"}</h1>
+      <div className="eyebrow">{t("catalog.eyebrow")}</div>
+      <h1 className="h1">{q ? t("common.searchFor", { q: searchParams.q }) : t("catalog.allReleases")}</h1>
 
       <div className="cols" style={{ marginTop: 20 }}>
         <div>
           <div className="filters">
-            <Link href="/catalog" className={!genre ? "on" : ""}>Все</Link>
+            <Link href="/catalog" className={!genre ? "on" : ""}>{t("common.all")}</Link>
             {genres.map((g) => (
               <Link
                 key={g}
@@ -62,8 +64,8 @@ export default function CatalogPage({ searchParams }) {
 
           {albums.length === 0 ? (
             <div className="empty">
-              <div className="h2">Здесь пока ничего нет</div>
-              <p>{q ? "В каталоге не нашлось — найди этот альбом в iTunes через поиск справа и добавь в один клик." : <>Запусти <code>npm run seed</code> или добавь альбом через поиск справа.</>}</p>
+              <div className="h2">{t("catalog.emptyTitle")}</div>
+              <p>{q ? t("catalog.emptySearch") : <>{t("common.runSeedBefore")}<code>npm run seed</code>{t("catalog.emptySeedAfter")}</>}</p>
             </div>
           ) : (
             <>
@@ -87,9 +89,9 @@ export default function CatalogPage({ searchParams }) {
               </div>
               {totalPages > 1 && (
                 <div className="pagination">
-                  {page > 1 && <Link href={pageUrl(page - 1)} className="page-btn">← Назад</Link>}
+                  {page > 1 && <Link href={pageUrl(page - 1)} className="page-btn">{t("catalog.prev")}</Link>}
                   <span className="page-info">{page} / {totalPages}</span>
-                  {page < totalPages && <Link href={pageUrl(page + 1)} className="page-btn">Вперёд →</Link>}
+                  {page < totalPages && <Link href={pageUrl(page + 1)} className="page-btn">{t("catalog.next")}</Link>}
                 </div>
               )}
             </>
@@ -99,11 +101,8 @@ export default function CatalogPage({ searchParams }) {
         <aside>
           <ImportSearch />
           <div className="panel" style={{ marginTop: 16 }}>
-            <div className="eyebrow">Как это работает</div>
-            <p className="small muted">
-              Поиск идёт по реальной базе iTunes — метаданные, обложки и превью
-              подтягиваются официальным API. Никаких мок-данных.
-            </p>
+            <div className="eyebrow">{t("catalog.howTitle")}</div>
+            <p className="small muted">{t("catalog.howText")}</p>
           </div>
         </aside>
       </div>

@@ -3,6 +3,7 @@ import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useT } from "../../components/I18nProvider";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
@@ -11,6 +12,7 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const router = useRouter();
+  const { t } = useT();
 
   async function submit(e) {
     e.preventDefault();
@@ -24,7 +26,7 @@ export default function RegisterPage() {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       setBusy(false);
-      setError(data.error || "Не получилось зарегистрироваться");
+      setError(data.error || t("auth.registerFailed"));
       return;
     }
     await signIn("credentials", { email, password, redirect: false });
@@ -35,11 +37,11 @@ export default function RegisterPage() {
   return (
     <div className="auth-wrap">
       <div className="auth-card">
-        <h1 className="h1">Регистрация</h1>
+        <h1 className="h1">{t("auth.register")}</h1>
         <form onSubmit={submit} className="auth-form">
           <input
             type="text" name="name" autoComplete="name"
-            placeholder="Имя" aria-label="Имя"
+            placeholder={t("auth.name")} aria-label={t("auth.name")}
             value={name} onChange={(e) => setName(e.target.value)} required
           />
           <input
@@ -49,15 +51,15 @@ export default function RegisterPage() {
           />
           <input
             type="password" name="password" autoComplete="new-password"
-            placeholder="Пароль (минимум 6 символов)" aria-label="Пароль"
+            placeholder={t("auth.passwordMin")} aria-label={t("auth.password")}
             value={password} onChange={(e) => setPassword(e.target.value)}
             required minLength={6}
           />
           {error && <div className="auth-error">{error}</div>}
-          <button className="btn" disabled={busy}>{busy ? "Создаём…" : "Создать аккаунт"}</button>
+          <button className="btn" disabled={busy}>{busy ? t("auth.creating") : t("auth.create")}</button>
         </form>
         <div className="auth-link">
-          Уже есть аккаунт? <Link href="/login">Войти</Link>
+          {t("auth.haveAccount")} <Link href="/login">{t("auth.signIn")}</Link>
         </div>
       </div>
     </div>

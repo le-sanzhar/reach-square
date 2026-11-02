@@ -1,12 +1,14 @@
 "use client";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
+import { useT } from "./I18nProvider";
 
 export default function FollowButton({ userId, initialFollowing, initialFollowers }) {
   const { data: session } = useSession();
   const [following, setFollowing] = useState(initialFollowing);
   const [followers, setFollowers] = useState(initialFollowers);
   const [busy, setBusy] = useState(false);
+  const { t, tn } = useT();
 
   if (!session || session.user.id === userId) return null;
 
@@ -33,10 +35,10 @@ export default function FollowButton({ userId, initialFollowing, initialFollower
         disabled={busy}
         style={{ padding: "8px 20px", fontSize: 13 }}
       >
-        {busy ? "…" : following ? "Вы подписаны" : "Подписаться"}
+        {busy ? "…" : following ? t("follow.following") : t("follow.follow")}
       </button>
       {followers > 0 && (
-        <span className="muted small">{followers} подписч.</span>
+        <span className="muted small">{tn("n.followersShort", followers)}</span>
       )}
     </div>
   );

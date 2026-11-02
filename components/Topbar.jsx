@@ -4,11 +4,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Avatar from "./Avatar";
+import { useT } from "./I18nProvider";
 
 export default function Topbar() {
   const { data: session, status } = useSession();
   const [q, setQ] = useState("");
   const router = useRouter();
+  const { t } = useT();
 
   function submit(e) {
     e.preventDefault();
@@ -25,8 +27,8 @@ export default function Topbar() {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Найти альбом или артиста…"
-          aria-label="Поиск"
+          placeholder={t("top.searchPlaceholder")}
+          aria-label={t("top.searchAria")}
         />
       </form>
 
@@ -39,14 +41,14 @@ export default function Topbar() {
           <button
             className="sign-out-btn"
             onClick={() => signOut({ callbackUrl: "/login" })}
-            aria-label="Выйти"
+            aria-label={t("top.signOut")}
           >
             <span aria-hidden="true">×</span>
           </button>
         </div>
       ) : (
         <div className="user-chip" style={{ padding: "6px 8px" }}>
-          <Link href="/login" className="btn" style={{ padding: "8px 20px", fontSize: 14 }}>Войти</Link>
+          <Link href="/login" className="btn" style={{ padding: "8px 20px", fontSize: 14 }}>{t("top.signIn")}</Link>
         </div>
       )}
     </div>

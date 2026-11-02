@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
+import { useT } from "./I18nProvider";
 
 export default function ImportSearch() {
   const [q, setQ] = useState("");
@@ -10,6 +11,7 @@ export default function ImportSearch() {
   const [toast, setToast] = useState("");
   const router = useRouter();
   const params = useSearchParams();
+  const { t } = useT();
 
   useEffect(() => {
     const init = params.get("q");
@@ -22,13 +24,13 @@ export default function ImportSearch() {
       setResults([]);
       return;
     }
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       fetch(`/api/import?q=${encodeURIComponent(q)}`)
         .then((r) => r.json())
         .then((d) => setResults(d.results || []))
         .catch(() => setResults([]));
     }, 400);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [q]);
 
   async function add(col) {
@@ -41,26 +43,26 @@ export default function ImportSearch() {
     setBusy(null);
     if (res.ok) {
       const { albumId } = await res.json();
-      setToast("Альбом добавлен в каталог ✅");
+      setToast(t("import.added"));
       setTimeout(() => setToast(""), 2000);
       setQ("");
       setResults([]);
       router.push(`/album/${albumId}`);
       router.refresh();
     } else {
-      setToast("Не удалось импортировать");
+      setToast(t("import.failed"));
       setTimeout(() => setToast(""), 2500);
     }
   }
 
   return (
     <div className="panel import-box">
-      <div className="eyebrow">Добавить альбом из iTunes</div>
+      <div className="eyebrow">{t("import.title")}</div>
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Найди любой альбом или артиста…"
-        aria-label="Поиск альбома в iTunes"
+        placeholder={t("import.placeholder")}
+        aria-label={t("import.aria")}
       />
       {results.map((r) => (
         <div className="import-result" key={r.collectionId}>
@@ -75,7 +77,7 @@ export default function ImportSearch() {
             disabled={busy === r.collectionId}
             onClick={() => add(r)}
           >
-            {busy === r.collectionId ? "…" : "+ Добавить"}
+            {busy === r.collectionId ? "…" : t("import.add")}
           </button>
         </div>
       ))}

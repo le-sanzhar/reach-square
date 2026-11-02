@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useT } from "./I18nProvider";
 
 function fmt(ms) {
   if (!ms) return "";
@@ -9,6 +10,7 @@ function fmt(ms) {
 
 export default function TrackList({ tracks, albumTitle, artistName, cover }) {
   const [nowUrl, setNowUrl] = useState(null);
+  const { t: tr } = useT();
 
   useEffect(() => {
     const onState = (e) => setNowUrl(e.detail?.url || null);
@@ -29,7 +31,7 @@ export default function TrackList({ tracks, albumTitle, artistName, cover }) {
 
   return (
     <div className="panel">
-      <div className="eyebrow">Треклист</div>
+      <div className="eyebrow">{tr("album.tracklist")}</div>
       {tracks.map((t, i) => (
         <div className="track" key={i}>
           <span className="n">{i + 1}</span>
@@ -37,7 +39,7 @@ export default function TrackList({ tracks, albumTitle, artistName, cover }) {
             <button
               className={`play-btn ${nowUrl === t.previewUrl ? "playing" : ""}`}
               onClick={() => play(t)}
-              aria-label={nowUrl === t.previewUrl ? "Пауза" : "Превью"}
+              aria-label={nowUrl === t.previewUrl ? tr("album.pause") : tr("album.preview")}
             >
               {nowUrl === t.previewUrl ? "❚❚" : "▶"}
             </button>
@@ -48,7 +50,7 @@ export default function TrackList({ tracks, albumTitle, artistName, cover }) {
           <span className="d">{fmt(t.durationMs)}</span>
         </div>
       ))}
-      <div className="preview-note">▶ — официальные 30-секундные превью (iTunes). Полные треки — по ссылкам выше.</div>
+      <div className="preview-note">{tr("album.previewNote")}</div>
     </div>
   );
 }

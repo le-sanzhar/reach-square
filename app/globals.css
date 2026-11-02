@@ -759,3 +759,7 @@ body:has(.player.hidden) .main { padding-bottom: calc(52px + 28px); }
   .bottom-nav a.active svg { opacity: 1; }
   .bottom-nav a:hover svg { opacity: 0.8; }
 }
+
+/* ============ Переключатель языка ============ */
+.lang-switch { display: flex; gap: 4px; padding: 0 12px; margin-bottom: 12px; }
+.lang-switch .filter-btn { padding: 4px 11px; font-size: 11px; letter-spacing: 0.5px; cursor: pointer; }

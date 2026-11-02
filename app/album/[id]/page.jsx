@@ -3,7 +3,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../../lib/auth";
-import { getDB, albumWithStats, timeAgo } from "../../../lib/db";
+import { getDB, albumWithStats } from "../../../lib/db";
+import { getT } from "../../../lib/i18n/server";
 import Stars from "../../../components/Stars";
 import ReviewForm from "../../../components/ReviewForm";
 import TrackList from "../../../components/TrackList";
@@ -15,6 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function AlbumPage({ params }) {
   const session = await getServerSession(authOptions);
   const db = getDB();
+  const { t, tn, timeAgo } = getT();
   const raw = db.albums.find((a) => a.id === params.id);
   if (!raw) notFound();
 
@@ -41,12 +43,12 @@ export default async function AlbumPage({ params }) {
               <span className="hero-score">{album.reviewCount ? album.avgRating.toFixed(1) : "—"}</span>
               <div>
                 <Stars value={album.avgRating} />
-                <div className="small muted">{album.reviewCount} рецензий</div>
+                <div className="small muted">{tn("n.reviews", album.reviewCount)}</div>
               </div>
             </div>
             {album.link && (
               <div className="ext-links">
-                <a href={album.link} target="_blank" rel="noreferrer">Открыть в Apple Music ↗</a>
+                <a href={album.link} target="_blank" rel="noreferrer">{t("album.openApple")}</a>
               </div>
             )}
           </div>
@@ -58,7 +60,7 @@ export default async function AlbumPage({ params }) {
           <div className="panel">
             {myReview ? (
               <div>
-                <div className="eyebrow">Ваша оценка</div>
+                <div className="eyebrow">{t("album.yourRating")}</div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10 }}>
                   <Stars value={myReview.rating} />
                   <span className="muted small">{timeAgo(myReview.date)}</span>

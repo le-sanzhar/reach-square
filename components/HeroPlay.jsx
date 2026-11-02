@@ -1,6 +1,8 @@
 "use client";
+import { useT } from "./I18nProvider";
 
 export default function HeroPlay({ queue }) {
+  const { t } = useT();
   if (!queue?.length) return null;
   return (
     <button
@@ -9,7 +11,7 @@ export default function HeroPlay({ queue }) {
         window.dispatchEvent(new CustomEvent("reach2:play", { detail: { queue, index: 0 } }))
       }
     >
-      ▶ СЛУШАТЬ
+      {t("home.listen")}
     </button>
   );
 }

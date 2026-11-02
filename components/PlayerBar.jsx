@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { useT } from "./I18nProvider";
 
 function fmt(s) {
   if (!Number.isFinite(s)) return "0:00";
@@ -17,6 +18,7 @@ export default function PlayerBar() {
   const [playing, setPlaying] = useState(false);
   const [t, setT] = useState(0);
   const [dur, setDur] = useState(30);
+  const { t: tr } = useT();
 
   const track = queue[idx] || null;
 
@@ -100,22 +102,22 @@ export default function PlayerBar() {
           </div>
 
           <div className="ctrls">
-            <button className="step" disabled={!hasPrev} onClick={() => hasPrev && start(queue, idx - 1)} aria-label="Предыдущий">⏮</button>
-            <button className="pbtn" onClick={toggle} aria-label={playing ? "Пауза" : "Играть"}>
+            <button className="step" disabled={!hasPrev} onClick={() => hasPrev && start(queue, idx - 1)} aria-label={tr("player.prev")}>⏮</button>
+            <button className="pbtn" onClick={toggle} aria-label={playing ? tr("player.pause") : tr("player.play")}>
               {playing ? "❚❚" : "▶"}
             </button>
-            <button className="step" disabled={!hasNext} onClick={() => hasNext && start(queue, idx + 1)} aria-label="Следующий">⏭</button>
+            <button className="step" disabled={!hasNext} onClick={() => hasNext && start(queue, idx + 1)} aria-label={tr("player.next")}>⏭</button>
           </div>
 
           <div className="pbar">
             <span className="ptime">{fmt(t)}</span>
-            <div className="ptrack" onClick={seek} role="slider" aria-label="Перемотка"
+            <div className="ptrack" onClick={seek} role="slider" aria-label={tr("player.seek")}
               aria-valuemin={0} aria-valuemax={Math.round(dur)} aria-valuenow={Math.round(t)}>
               <div className="pfill" style={{ width: `${Math.min(100, (t / dur) * 100)}%` }} />
             </div>
             <span className="ptime">{fmt(dur)}</span>
           </div>
-          <span className="pnote">30-сек превью · iTunes</span>
+          <span className="pnote">{tr("player.note")}</span>
         </>
       )}
     </div>

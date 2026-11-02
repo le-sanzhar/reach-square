@@ -3,7 +3,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../../lib/auth";
-import { getDB, timeAgo } from "../../../lib/db";
+import { getDB } from "../../../lib/db";
+import { getT } from "../../../lib/i18n/server";
 import Avatar from "../../../components/Avatar";
 import Stars from "../../../components/Stars";
 import FollowButton from "../../../components/FollowButton";
@@ -14,6 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function UserPage({ params }) {
   const session = await getServerSession(authOptions);
   const db = getDB();
+  const { t, tn, timeAgo } = getT();
   const user = db.users.find((u) => u.id === params.id);
   if (!user) notFound();
 
@@ -45,33 +47,33 @@ export default async function UserPage({ params }) {
           <h1 className="h1">{user.name}</h1>
           {user.bio && <p className="muted small" style={{ marginTop: 4 }}>{user.bio}</p>}
           <div style={{ display: "flex", gap: 16, marginTop: 6 }}>
-            <span className="small muted"><b style={{ color: "var(--text)" }}>{following}</b> подписок</span>
-            <span className="small muted"><b style={{ color: "var(--text)" }}>{followers}</b> подписчиков</span>
+            <span className="small muted"><b style={{ color: "var(--text)" }}>{following}</b> {tn("n.followingWord", following)}</span>
+            <span className="small muted"><b style={{ color: "var(--text)" }}>{followers}</b> {tn("n.followersWord", followers)}</span>
           </div>
           {isMe
             ? <EditProfileForm name={user.name} bio={user.bio || ""} />
             : <FollowButton userId={user.id} initialFollowing={iFollowing} initialFollowers={followers} />
           }
           <div className="stat-row">
-            <div className="stat"><b>{reviews.length}</b><span>рецензий</span></div>
-            <div className="stat"><b>{avg ? avg.toFixed(1) : "—"}</b><span>средняя оценка</span></div>
+            <div className="stat"><b>{reviews.length}</b><span>{tn("n.reviewsWord", reviews.length)}</span></div>
+            <div className="stat"><b>{avg ? avg.toFixed(1) : "—"}</b><span>{t("profile.avgRating")}</span></div>
             <div className="stat">
               <b style={{ fontSize: 14, lineHeight: "24px" }}>
                 {topGenres.map(([g]) => g).join(" · ") || "—"}
               </b>
-              <span>любимые жанры</span>
+              <span>{t("profile.favGenres")}</span>
             </div>
           </div>
         </div>
       </div>
 
       <div className="section-gap">
-        <div className="eyebrow">История оценок</div>
+        <div className="eyebrow">{t("profile.history")}</div>
       </div>
       {reviews.length === 0 && (
         <div className="empty">
-          <div className="h2">Пока пусто</div>
-          <p>Музыкальная идентичность строится из рецензий. Найди альбом в каталоге и напиши первую.</p>
+          <div className="h2">{t("profile.emptyTitle")}</div>
+          <p>{t("profile.emptyText")}</p>
         </div>
       )}
       {reviews.map((r) => (

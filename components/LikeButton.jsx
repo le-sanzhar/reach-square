@@ -1,12 +1,14 @@
 "use client";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
+import { useT } from "./I18nProvider";
 
 export default function LikeButton({ reviewId, initialLikes = 0, initialLiked = false }) {
   const { data: session } = useSession();
   const [likes, setLikes] = useState(initialLikes);
   const [liked, setLiked] = useState(initialLiked);
   const [busy, setBusy] = useState(false);
+  const { t } = useT();
 
   async function toggle() {
     if (!session || busy) return;
@@ -33,8 +35,8 @@ export default function LikeButton({ reviewId, initialLikes = 0, initialLiked = 
       className={`like-btn${liked ? " liked" : ""}`}
       onClick={toggle}
       disabled={!session || busy}
-      aria-label={liked ? "Убрать лайк" : "Поставить лайк"}
-      title={!session ? "Войди чтобы ставить лайки" : ""}
+      aria-label={liked ? t("like.remove") : t("like.add")}
+      title={!session ? t("like.signIn") : ""}
     >
       ♥ {likes > 0 && <span>{likes}</span>}
     </button>

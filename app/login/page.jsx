@@ -3,6 +3,7 @@ import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useT } from "../../components/I18nProvider";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -10,6 +11,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const router = useRouter();
+  const { t } = useT();
 
   async function submit(e) {
     e.preventDefault();
@@ -21,14 +23,14 @@ export default function LoginPage() {
       router.push("/");
       router.refresh();
     } else {
-      setError("Неверный email или пароль");
+      setError(t("auth.badCredentials"));
     }
   }
 
   return (
     <div className="auth-wrap">
       <div className="auth-card">
-        <h1 className="h1">Войти</h1>
+        <h1 className="h1">{t("auth.signIn")}</h1>
         <form onSubmit={submit} className="auth-form">
           <input
             type="email" name="email" autoComplete="email" spellCheck={false}
@@ -37,18 +39,18 @@ export default function LoginPage() {
           />
           <input
             type="password" name="password" autoComplete="current-password"
-            placeholder="Пароль" aria-label="Пароль"
+            placeholder={t("auth.password")} aria-label={t("auth.password")}
             value={password} onChange={(e) => setPassword(e.target.value)} required
           />
           {error && <div className="auth-error">{error}</div>}
-          <button className="btn" disabled={busy}>{busy ? "Входим…" : "Войти"}</button>
+          <button className="btn" disabled={busy}>{busy ? t("auth.signingIn") : t("auth.signIn")}</button>
         </form>
         <div className="auth-link">
-          Нет аккаунта? <Link href="/register">Зарегистрироваться</Link>
+          {t("auth.noAccount")} <Link href="/register">{t("auth.toRegister")}</Link>
         </div>
         <div className="auth-demo">
-          <div className="auth-demo-title">Демо-аккаунты</div>
-          <div className="auth-demo-hint">Email: aidar@demo.reach2 · Пароль: demo123</div>
+          <div className="auth-demo-title">{t("auth.demoTitle")}</div>
+          <div className="auth-demo-hint">{t("auth.demoHint")}</div>
         </div>
       </div>
     </div>

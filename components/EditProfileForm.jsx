@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useT } from "./I18nProvider";
 
 export default function EditProfileForm({ name: initName, bio: initBio }) {
   const [open, setOpen] = useState(false);
@@ -11,9 +12,10 @@ export default function EditProfileForm({ name: initName, bio: initBio }) {
   const [error, setError] = useState("");
   const router = useRouter();
   const { update } = useSession();
+  const { t } = useT();
 
   async function save() {
-    if (!name.trim()) return setError("Имя не может быть пустым");
+    if (!name.trim()) return setError(t("api.nameEmpty"));
     setBusy(true); setError("");
     const res = await fetch("/api/users/me", {
       method: "PATCH",
@@ -25,12 +27,12 @@ export default function EditProfileForm({ name: initName, bio: initBio }) {
       await update({ name: name.trim() });
       setOpen(false);
       router.refresh();
-    } else { const d = await res.json().catch(() => ({})); setError(d.error || "Ошибка"); }
+    } else { const d = await res.json().catch(() => ({})); setError(d.error || t("common.error")); }
   }
 
   if (!open) return (
     <button className="btn btn-ghost" onClick={() => setOpen(true)} style={{ padding: "7px 16px", fontSize: 12, marginTop: 8 }}>
-      Редактировать профиль
+      {t("profile.edit")}
     </button>
   );
 
@@ -39,24 +41,24 @@ export default function EditProfileForm({ name: initName, bio: initBio }) {
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder="Имя"
+        placeholder={t("profile.namePlaceholder")}
         maxLength={60}
         autoFocus
       />
       <textarea
         value={bio}
         onChange={(e) => setBio(e.target.value)}
-        placeholder="О себе (необязательно)"
+        placeholder={t("profile.bioPlaceholder")}
         maxLength={200}
         rows={3}
       />
       {error && <div className="auth-error">{error}</div>}
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
         <button className="btn" onClick={save} disabled={busy} style={{ padding: "8px 20px", fontSize: 13 }}>
-          {busy ? "…" : "Сохранить"}
+          {busy ? "…" : t("common.save")}
         </button>
         <button className="btn btn-ghost" onClick={() => setOpen(false)} style={{ padding: "8px 16px", fontSize: 13 }}>
-          Отмена
+          {t("common.cancel")}
         </button>
       </div>
     </div>

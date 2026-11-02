@@ -2,10 +2,12 @@
 import { useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { useT } from "../../components/I18nProvider";
 
 export default function ProfileRedirect() {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const { t } = useT();
 
   useEffect(() => {
     if (status === "loading") return;
@@ -16,5 +18,5 @@ export default function ProfileRedirect() {
     }
   }, [session, status, router]);
 
-  return <div className="muted" style={{ padding: 40 }}>Открываем профиль…</div>;
+  return <div className="muted" style={{ padding: 40 }}>{t("profile.opening")}</div>;
 }

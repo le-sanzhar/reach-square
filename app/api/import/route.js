@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDB, saveDB } from "../../../lib/db";
+import { getT } from "../../../lib/i18n/server";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export async function GET(req) {
         })),
     });
   } catch {
-    return NextResponse.json({ results: [], error: "iTunes недоступен" }, { status: 502 });
+    return NextResponse.json({ results: [], error: getT().t("api.itunesDown") }, { status: 502 });
   }
 }
 
@@ -35,7 +36,7 @@ export async function GET(req) {
 export async function POST(req) {
   const body = await req.json().catch(() => null);
   const collectionId = body?.collectionId;
-  if (!collectionId) return NextResponse.json({ error: "Нет collectionId" }, { status: 400 });
+  if (!collectionId) return NextResponse.json({ error: getT().t("api.noCollectionId") }, { status: 400 });
 
   const db = getDB();
   const dup = db.albums.find((a) => a.itunesId === collectionId);
@@ -48,7 +49,7 @@ export async function POST(req) {
     );
     const data = await res.json();
     const col = (data.results || []).find((r) => r.wrapperType === "collection");
-    if (!col) return NextResponse.json({ error: "Альбом не найден в iTunes" }, { status: 404 });
+    if (!col) return NextResponse.json({ error: getT().t("api.itunesAlbumNotFound") }, { status: 404 });
 
     const artistId = `a${col.artistId}`;
     if (!db.artists.some((a) => a.id === artistId)) {
@@ -82,6 +83,6 @@ export async function POST(req) {
     saveDB(db);
     return NextResponse.json({ albumId: album.id }, { status: 201 });
   } catch {
-    return NextResponse.json({ error: "iTunes недоступен" }, { status: 502 });
+    return NextResponse.json({ error: getT().t("api.itunesDown") }, { status: 502 });
   }
 }

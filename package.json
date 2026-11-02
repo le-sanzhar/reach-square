@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:en": "node scripts/dev-en.mjs",
     "build": "next build",
     "start": "next start",
-    "seed": "node scripts/seed.mjs"
+    "seed": "node scripts/seed.mjs",
+    "seed:en": "node scripts/make-en-db.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
